@@ -541,17 +541,25 @@ function ReconciliationImport({ onDone }) {
 function RecordTransferModal({ selectedIds, suggestedAmount, onClose, onSaved }) {
   const [amount, setAmount] = useState(suggestedAmount);
   const [reference, setReference] = useState('');
+  const [bankAccountId, setBankAccountId] = useState('');
   const [bankName, setBankName] = useState('');
   const [note, setNote] = useState('');
+  const [accounts, setAccounts] = useState([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+
+  useEffect(() => { AccountingAPI.bankAccounts().then((r) => setAccounts(r.data.data || [])).catch(() => {}); }, []);
 
   const submit = async () => {
     if (!(amount > 0)) return setErr('Montant invalide.');
     if (!reference.trim()) return setErr('La référence est requise.');
     setBusy(true); setErr('');
     try {
-      await AccountingAPI.recordTransfer({ amount: Number(amount), reference: reference.trim(), bankName: bankName.trim(), note: note.trim(), transactionIds: selectedIds });
+      await AccountingAPI.recordTransfer({
+        amount: Number(amount), reference: reference.trim(),
+        bankAccountId: bankAccountId || undefined, bankName: bankName.trim(), note: note.trim(),
+        transactionIds: selectedIds,
+      });
       onSaved();
     } catch (e) { setErr(errorMessage(e)); }
     finally { setBusy(false); }
@@ -565,7 +573,16 @@ function RecordTransferModal({ selectedIds, suggestedAmount, onClose, onSaved })
       </div>
       <div className="field"><label className="label">Montant réellement déposé/viré (CDF)</label><input className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
       <div className="field"><label className="label">Référence (bordereau bancaire, n° de virement...)</label><input className="input" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ex : bordereau RAWBANK n°..." /></div>
-      <div className="field"><label className="label">Banque (optionnel)</label><input className="input" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Ex : RAWBANK" /></div>
+      <div className="field"><label className="label">Compte bancaire déclaré destinataire</label>
+        <select className="select" value={bankAccountId} onChange={(e) => setBankAccountId(e.target.value)}>
+          <option value="">— Non précisé —</option>
+          {accounts.map((a) => <option key={a._id} value={a._id}>{a.label}{a.accountNumber ? ` (${a.accountNumber})` : ''}</option>)}
+        </select>
+        <div className="hint" style={{ marginTop: 4 }}>Indispensable pour retrouver ce virement dans le relevé de ce compte précis.</div>
+      </div>
+      {!bankAccountId ? (
+        <div className="field"><label className="label">Banque (optionnel, si le compte n'est pas dans la liste)</label><input className="input" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Ex : RAWBANK" /></div>
+      ) : null}
       <div className="field"><label className="label">Note (optionnel)</label><textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} /></div>
       {err ? <div className="err-text">{err}</div> : null}
     </Modal>

@@ -14,6 +14,7 @@ export default function BankPage() {
   const [err, setErr] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [statementAccount, setStatementAccount] = useState(null);
 
   const printStatement = async () => {
     setPrinting(true);
@@ -70,7 +71,7 @@ export default function BankPage() {
         ) : (
           <div className="table-wrap">
             <table className="tbl">
-              <thead><tr><th>Libellé</th><th>Banque</th><th>N° de compte</th><th>Type</th><th>Statut</th></tr></thead>
+              <thead><tr><th>Libellé</th><th>Banque</th><th>N° de compte</th><th>Type</th><th>Statut</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
               <tbody>
                 {accounts.map((a) => (
                   <tr key={a._id}>
@@ -79,13 +80,16 @@ export default function BankPage() {
                     <td className="mono muted">{a.accountNumber || '-'}</td>
                     <td><Badge tone="info">{a.type === 'mobile_money' ? 'Mobile Money' : 'Banque'}</Badge></td>
                     <td><Badge tone={a.status === 'active' ? 'success' : 'danger'}>{a.status === 'active' ? 'Actif' : 'Inactif'}</Badge></td>
+                    <td style={{ textAlign: 'right' }}>
+                      <button className="btn btn-outline btn-sm" onClick={() => setStatementAccount(a)}>Relevé</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <div className="hint" style={{ padding: '10px 16px 16px' }}>Le suivi comptable ci-dessous reste agrégé sur un seul compte de trésorerie (521) tant que les mouvements ne sont pas ventilés par compte déclaré.</div>
+        <div className="hint" style={{ padding: '10px 16px 16px' }}>Le solde consolidé ci-dessous reste agrégé sur un seul compte de trésorerie (521). Pour le suivi <b>par compte déclaré</b> (remises confirmées vers ce compte précis), utiliser « Relevé » sur chaque ligne ci-dessus.</div>
       </div>
 
       {!data && !err ? <Loading /> : null}
@@ -124,7 +128,64 @@ export default function BankPage() {
       ) : null}
 
       {showModal ? <BankAccountModal onClose={() => setShowModal(false)} onSaved={() => { setShowModal(false); load(); }} /> : null}
+      {statementAccount ? <AccountStatementModal account={statementAccount} onClose={() => setStatementAccount(null)} /> : null}
     </div>
+  );
+}
+
+function AccountStatementModal({ account, onClose }) {
+  const [statement, setStatement] = useState(null);
+  const [err, setErr] = useState('');
+  const [printing, setPrinting] = useState(false);
+
+  useEffect(() => {
+    AccountingAPI.bankAccountStatement(account._id).then((r) => setStatement(r.data)).catch((e) => setErr(errorMessage(e)));
+  }, [account._id]);
+
+  const print = async () => {
+    setPrinting(true);
+    try {
+      const { data } = await AccountingAPI.printBankAccountStatement(account._id);
+      const url = URL.createObjectURL(data);
+      window.open(url, '_blank');
+    } catch (e) { alert(errorMessage(e)); }
+    finally { setPrinting(false); }
+  };
+
+  return (
+    <Modal title={`Relevé — ${account.label}`} onClose={onClose}
+      footer={<><button className="btn btn-outline" onClick={onClose}>Fermer</button><button className="btn btn-gold" onClick={print} disabled={printing || !statement?.rows?.length}>{printing ? '…' : 'Imprimer'}</button></>}>
+      {err ? <div className="err-text">{err}</div> : null}
+      {!statement ? <Loading /> : (
+        <>
+          <div className="hint" style={{ marginBottom: 12 }}>Remises en banque <b>confirmées</b> vers ce compte uniquement — les remises encore en attente de confirmation n'apparaissent pas ici.</div>
+          {statement.rows.length === 0 ? (
+            <EmptyState icon="₵" title="Aucune remise confirmée" message="Les remises confirmées vers ce compte apparaîtront ici." />
+          ) : (
+            <div className="table-wrap">
+              <table className="tbl">
+                <thead><tr><th>Date</th><th>Référence</th><th>Libellé</th><th style={{ textAlign: 'right' }}>Crédit</th><th style={{ textAlign: 'right' }}>Solde</th></tr></thead>
+                <tbody>
+                  {statement.rows.map((r, i) => (
+                    <tr key={i}>
+                      <td className="muted">{formatDate(r.date, true)}</td>
+                      <td className="mono muted" style={{ fontSize: 12 }}>{r.reference}</td>
+                      <td>{r.narrative}</td>
+                      <td className="mono" style={{ textAlign: 'right' }}>{formatMoney(r.credit)}</td>
+                      <td className="mono" style={{ textAlign: 'right', fontWeight: 700 }}>{formatMoney(r.balance)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="stat navy" style={{ marginTop: 14 }}>
+            <div className="stat-label">Total remis à ce compte</div>
+            <div className="stat-value tnum">{formatMoney(statement.balance)}</div>
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
 

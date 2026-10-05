@@ -32,6 +32,7 @@ export default function SettingsPage() {
         defaultLateFeeRate: Number(f.defaultLateFeeRate),
         shareUnitValue: Number(f.shareUnitValue),
         creditRemoteMaxAmount: Number(f.creditRemoteMaxAmount),
+        exchangeRateUsdToCdf: Number(f.exchangeRateUsdToCdf),
         maxLoginAttempts: Number(f.maxLoginAttempts),
         accountLockMinutes: Number(f.accountLockMinutes),
         minLiquidityRatio: Number(f.minLiquidityRatio),
@@ -147,6 +148,7 @@ export default function SettingsPage() {
           <div className="grid grid-2" style={{ columnGap: 14 }}>
             <div className="field"><label className="label">Valeur nominale d'une part sociale (CDF)</label><input className="input" type="number" value={f.shareUnitValue} onChange={set('shareUnitValue')} /></div>
             <div className="field"><label className="label">Seuil de crédit à distance (USD)</label><input className="input" type="number" value={f.creditRemoteMaxAmount} onChange={set('creditRemoteMaxAmount')} /></div>
+            <div className="field"><label className="label">Taux de change USD → CDF (1 $ = ... CDF)</label><input className="input" type="number" value={f.exchangeRateUsdToCdf} onChange={set('exchangeRateUsdToCdf')} /></div>
           </div>
           <div className="field"><label className="label">Devise par défaut</label>
             <select className="select" value={f.defaultCurrency} onChange={set('defaultCurrency')}>

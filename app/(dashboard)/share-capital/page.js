@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { ShareCapitalAPI, MembersAPI, errorMessage } from '@/lib/api';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, can } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
 import Loading from '@/components/Loading';
 import EmptyState from '@/components/EmptyState';
 import Modal from '@/components/Modal';
 
 export default function ShareCapitalPage() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
@@ -45,10 +47,12 @@ export default function ShareCapitalPage() {
           <div className="page-title">Parts sociales</div>
           <div className="page-sub">Capital variable des sociétaires — distinct de l'épargne</div>
         </div>
-        <div className="inline-actions">
-          <button className="btn btn-outline btn-sm" onClick={() => setShowModal('reimburse')}>Remboursement</button>
-          <button className="btn btn-gold btn-sm" onClick={() => setShowModal('subscribe')}>Nouvelle souscription</button>
-        </div>
+        {can.sharesManage(user?.role) ? (
+          <div className="inline-actions">
+            <button className="btn btn-outline btn-sm" onClick={() => setShowModal('reimburse')}>Remboursement</button>
+            <button className="btn btn-gold btn-sm" onClick={() => setShowModal('subscribe')}>Nouvelle souscription</button>
+          </div>
+        ) : null}
       </div>
 
       <div className="grid grid-3" style={{ marginBottom: 22 }}>

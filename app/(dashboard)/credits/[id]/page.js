@@ -57,7 +57,7 @@ export default function CreditApplicationPage() {
   const m = app.member || {};
   const decision = can.creditDecision(user?.role);
   const nextStatuses = NEXT_STATUSES[app.status] || [];
-  const canDisburse = decision && app.status === 'approved';
+  const canDisburse = can.creditDisburse(user?.role) && app.status === 'approved';
 
   return (
     <div>

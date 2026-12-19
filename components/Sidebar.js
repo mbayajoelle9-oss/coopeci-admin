@@ -17,7 +17,7 @@ const NAV = [
     { href: '/committee', label: 'Comité', ico: Scale, gate: (r) => can.committee(r) },
     { href: '/cashier', label: 'Caisse', ico: Wallet, gate: (r) => can.cashier(r) },
     { href: '/bank', label: 'Banque', ico: Banknote, gate: (r) => can.bank(r) },
-    { href: '/share-capital', label: 'Parts sociales', ico: Coins, gate: (r) => can.accounting(r) },
+    { href: '/share-capital', label: 'Parts sociales', ico: Coins, gate: (r) => can.sharesView(r) },
     { href: '/accounting', label: 'Comptabilité', ico: Banknote, gate: (r) => can.accounting(r) },
   ]},
   { group: 'Administration', items: [

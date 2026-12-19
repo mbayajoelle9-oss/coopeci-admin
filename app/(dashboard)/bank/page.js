@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { AccountingAPI, ReportAPI, errorMessage } from '@/lib/api';
-import { formatMoney, formatDate } from '@/lib/format';
+import { formatMoney, formatDate, can } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
 import Loading from '@/components/Loading';
 import EmptyState from '@/components/EmptyState';
 import Modal from '@/components/Modal';
 import Badge from '@/components/Badge';
 
 export default function BankPage() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const [liquidity, setLiquidity] = useState(null);
@@ -28,10 +30,10 @@ export default function BankPage() {
 
   const load = useCallback(async () => {
     try {
-      const [ledger, accts, liq] = await Promise.all([AccountingAPI.ledger('521'), AccountingAPI.bankAccounts(), ReportAPI.liquidity()]);
+      const [ledger, accts, liq] = await Promise.all([AccountingAPI.ledger('521'), AccountingAPI.bankAccounts(), ReportAPI.liquidity().catch(() => null)]);
       setData(ledger.data);
       setAccounts(accts.data.data || []);
-      setLiquidity(liq.data.data);
+      if (liq) setLiquidity(liq.data.data);
     } catch (e) { setErr(errorMessage(e)); }
   }, []);
 
@@ -46,7 +48,7 @@ export default function BankPage() {
         </div>
         <div className="inline-actions">
           <button className="btn btn-outline btn-sm" onClick={printStatement} disabled={printing}>{printing ? '…' : 'Imprimer le relevé'}</button>
-          <button className="btn btn-gold btn-sm" onClick={() => setShowModal(true)}>+ Déclarer un compte</button>
+          {can.reconcile(user?.role) ? <button className="btn btn-gold btn-sm" onClick={() => setShowModal(true)}>+ Déclarer un compte</button> : null}
         </div>
       </div>
 

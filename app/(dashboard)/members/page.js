@@ -47,7 +47,7 @@ export default function MembersPage() {
           <div className="page-title">Membres</div>
           <div className="page-sub">Rechercher, consulter et enregistrer les membres</div>
         </div>
-        {can.memberEdit(user?.role) || ['agent', 'cashier'].includes(user?.role) ? (
+        {can.memberRegister(user?.role) ? (
           <button className="btn btn-primary" onClick={() => setShowNew(true)}><Plus size={16} /> Nouveau membre</button>
         ) : null}
       </div>

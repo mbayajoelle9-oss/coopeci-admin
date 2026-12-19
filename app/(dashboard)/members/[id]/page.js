@@ -92,11 +92,11 @@ export default function MemberDetailPage() {
               <div style={{ marginTop: 8 }}><Badge tone={statusTone(member.status)}>{statusLabel(member.status)}</Badge></div>
             </div>
           </div>
-          {can.memberEdit(user?.role) || can.cashier(user?.role) ? (
+          {can.memberEdit(user?.role) || can.memberResetPassword(user?.role) ? (
             <div className="inline-actions">
               <button className="btn btn-outline btn-sm" onClick={printFiche} disabled={printingFiche}>{printingFiche ? '…' : 'Imprimer la fiche'}</button>
               {can.memberEdit(user?.role) ? <button className="btn btn-outline btn-sm" onClick={() => setEdit(true)}>Modifier</button> : null}
-              {can.cashier(user?.role) ? <button className="btn btn-outline btn-sm" onClick={() => setPinModal(true)}>Réinitialiser le mot de passe</button> : null}
+              {can.memberResetPassword(user?.role) ? <button className="btn btn-outline btn-sm" onClick={() => setPinModal(true)}>Réinitialiser le mot de passe</button> : null}
               {can.memberEdit(user?.role) && member.status === 'active' ? <button className="btn btn-danger btn-sm" onClick={deactivate}>Désactiver</button> : null}
             </div>
           ) : null}

@@ -2,7 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { CommitteeAPI, errorMessage } from '@/lib/api';
-import { formatMoney, formatDate, statusLabel, statusTone } from '@/lib/format';
+import { formatMoney, formatDate, statusLabel, statusTone, can } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
 import Badge from '@/components/Badge';
 import Modal from '@/components/Modal';
 import EmptyState from '@/components/EmptyState';
@@ -14,6 +15,7 @@ export default function CommitteePage() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [voteFor, setVoteFor] = useState(null);
+  const { user } = useAuth();
 
   const load = useCallback(async () => {
     setLoading(true); setErr('');
@@ -52,7 +54,7 @@ export default function CommitteePage() {
               {typeof a.score === 'number' ? <div style={{ marginTop: 8 }}><Badge tone={a.score >= 60 ? 'success' : a.score >= 40 ? 'warning' : 'danger'}>Score {a.score}/100</Badge></div> : null}
               <div className="inline-actions" style={{ marginTop: 14 }}>
                 <button className="btn btn-outline btn-sm" onClick={() => router.push(`/credits/${a._id}`)}>Voir le dossier</button>
-                <button className="btn btn-primary btn-sm" onClick={() => setVoteFor(a)}>Voter</button>
+                {can.vote(user?.role) ? <button className="btn btn-primary btn-sm" onClick={() => setVoteFor(a)}>Voter</button> : null}
               </div>
             </div>
           ))}

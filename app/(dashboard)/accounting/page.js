@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { AccountingAPI, ReportAPI, ShareCapitalAPI, ReconciliationAPI, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { formatMoney, formatDate } from '@/lib/format';
+import { formatMoney, formatDate, can } from '@/lib/format';
 import Loading from '@/components/Loading';
 import EmptyState from '@/components/EmptyState';
 import Modal from '@/components/Modal';
@@ -120,7 +120,7 @@ function TreasuryPanel() {
       <div className="card section-gap">
         <div className="card-head between">
           <div className="card-title">Dépôts confirmés en attente de dépôt bancaire</div>
-          {items.length > 0 ? (
+          {items.length > 0 && can.reconcile(user?.role) ? (
             <button className="btn btn-gold btn-sm" disabled={selectedIds.length === 0} onClick={() => setShowModal(true)}>
               Enregistrer un virement/dépôt ({selectedIds.length})
             </button>
@@ -180,6 +180,7 @@ function TreasuryPanel() {
                       <td style={{ textAlign: 'right' }}>
                         {tr.status === 'pending' ? (
                           isSelf ? <span className="faint" style={{ fontSize: 11 }}>Attend une autre personne</span>
+                            : !can.reconcile(user?.role) ? <span className="faint" style={{ fontSize: 11 }}>En attente de validation</span>
                             : <button className="btn btn-gold btn-sm" onClick={() => confirmTransfer(tr._id)}>Confirmer</button>
                         ) : <span className="faint" style={{ fontSize: 11 }}>{tr.confirmedBy?.name}</span>}
                       </td>

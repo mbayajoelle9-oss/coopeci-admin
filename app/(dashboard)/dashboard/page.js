@@ -42,11 +42,13 @@ export default function DashboardPage() {
         const parP = can.par(user?.role) ? ReportAPI.par() : null;
         const parBP = can.par(user?.role) ? ReportAPI.parBuckets() : null;
         const agentsP = can.agentStats(user?.role) ? ReportAPI.agents() : null;
-        const liquidityP = can.bank(user?.role) ? ReportAPI.liquidity() : null;
-        const shareCapitalP = can.accounting(user?.role) ? ShareCapitalAPI.overview() : null;
+        const liquidityP = can.liquidity(user?.role) ? ReportAPI.liquidity() : null;
+        const shareCapitalP = can.sharesView(user?.role) ? ShareCapitalAPI.overview() : null;
         const pendingOpsP = can.cashier(user?.role) ? CashOpsAPI.list('pending') : null;
         const transfersP = can.accounting(user?.role) ? AccountingAPI.transfers() : null;
-        const [d, p, pb, a, liq, sc, ops, tr] = await Promise.all([dashP, parP, parBP, agentsP, liquidityP, shareCapitalP, pendingOpsP, transfersP]);
+        // Les blocs optionnels ne doivent jamais bloquer tout le tableau de bord : un refus (403) donne simplement un bloc vide.
+        const soft = (pr) => (pr ? pr.catch(() => null) : null);
+        const [d, p, pb, a, liq, sc, ops, tr] = await Promise.all([dashP, soft(parP), soft(parBP), soft(agentsP), soft(liquidityP), soft(shareCapitalP), soft(pendingOpsP), soft(transfersP)]);
         setData(d.data.data);
         if (p) setPar(p.data.data);
         if (pb) setParB(pb.data.data);

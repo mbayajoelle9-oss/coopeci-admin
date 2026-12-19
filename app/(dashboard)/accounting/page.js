@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { AccountingAPI, ReportAPI, ShareCapitalAPI, ReconciliationAPI, errorMessage } from '@/lib/api';
+import { AccountingAPI, ReportAPI, ShareCapitalAPI, ReconciliationAPI, errorMessage, openDocument } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatMoney, formatDate, can } from '@/lib/format';
 import Loading from '@/components/Loading';
@@ -178,6 +178,7 @@ function TreasuryPanel() {
                       <td className="muted">{tr.createdBy?.name || '—'}</td>
                       <td><Badge tone={tr.status === 'confirmed' ? 'success' : 'warning'}>{tr.status === 'confirmed' ? 'Confirmé' : 'En attente'}</Badge></td>
                       <td style={{ textAlign: 'right' }}>
+                        <button className="btn btn-ghost btn-sm" onClick={() => openDocument(`bank-transfers/${tr._id}`).catch((e) => alert(e.message))}>Bordereau</button>{' '}
                         {tr.status === 'pending' ? (
                           isSelf ? <span className="faint" style={{ fontSize: 11 }}>Attend une autre personne</span>
                             : !can.reconcile(user?.role) ? <span className="faint" style={{ fontSize: 11 }}>En attente de validation</span>

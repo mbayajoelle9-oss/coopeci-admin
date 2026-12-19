@@ -74,6 +74,13 @@ export default function SettingsPage() {
             <div className="field"><label className="label">Nom court</label><input className="input" value={f.coopName || ''} onChange={set('coopName')} /></div>
             <div className="field"><label className="label">Numéro d'agrément BCC</label><input className="input" value={f.approvalNumber || ''} onChange={set('approvalNumber')} /></div>
           </div>
+          <div className="hint" style={{ marginBottom: 8 }}>Mentions légales facultatives : elles s'impriment en en-tête des documents seulement si elles sont renseignées. Laissez vide ce que la coopérative n'a pas encore.</div>
+          <div className="grid grid-2" style={{ columnGap: 14 }}>
+            <div className="field"><label className="label">Statuts notariés (référence)</label><input className="input" value={f.legalStatutes || ''} onChange={set('legalStatutes')} placeholder="Ex. Statuts notariés du 12/03/2026, acte n° …" /></div>
+            <div className="field"><label className="label">RCCM</label><input className="input" value={f.rccm || ''} onChange={set('rccm')} /></div>
+            <div className="field"><label className="label">NIF</label><input className="input" value={f.nif || ''} onChange={set('nif')} /></div>
+            <div className="field"><label className="label">Id. Nat.</label><input className="input" value={f.idNat || ''} onChange={set('idNat')} /></div>
+          </div>
           <div className="field"><label className="label">Dénomination complète</label><input className="input" value={f.coopFullName || ''} onChange={set('coopFullName')} /></div>
           <div className="field"><label className="label">Adresse</label><input className="input" value={f.address || ''} onChange={set('address')} /></div>
           <div className="grid grid-2" style={{ columnGap: 14 }}>

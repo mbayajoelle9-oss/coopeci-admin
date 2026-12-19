@@ -7,7 +7,10 @@ import { formatMoney, formatDate, statusLabel, statusTone, trxLabel, isCredit, i
 import Badge from '@/components/Badge';
 import Modal from '@/components/Modal';
 import Loading from '@/components/Loading';
+import PrintMenu from '@/components/PrintMenu';
 
+const MEMBER_DOC_ROLES = ['agent','cashier','director','credit_manager','credit_manager_deputy','chief_accountant','accountant'];
+const YEAR_START = () => `${new Date().getFullYear()}-01-01`;
 const ACCOUNT_LABELS = { savings: 'Épargne', fixed_deposit: 'Dépôt à terme', blocked: 'Bloqué' };
 
 export default function MemberDetailPage() {
@@ -92,14 +95,21 @@ export default function MemberDetailPage() {
               <div style={{ marginTop: 8 }}><Badge tone={statusTone(member.status)}>{statusLabel(member.status)}</Badge></div>
             </div>
           </div>
+          <div className="inline-actions">
+            <PrintMenu items={[
+              { label: "Bulletin d'adhésion", path: `members/${id}/adhesion`, roles: MEMBER_DOC_ROLES },
+              { label: 'Spécimen de signature', path: `members/${id}/specimen`, roles: MEMBER_DOC_ROLES },
+              { label: 'Demande de clôture / démission', path: `members/${id}/closure`, roles: MEMBER_DOC_ROLES },
+            ]} />
           {can.memberEdit(user?.role) || can.memberResetPassword(user?.role) ? (
-            <div className="inline-actions">
+            <>
               <button className="btn btn-outline btn-sm" onClick={printFiche} disabled={printingFiche}>{printingFiche ? '…' : 'Imprimer la fiche'}</button>
               {can.memberEdit(user?.role) ? <button className="btn btn-outline btn-sm" onClick={() => setEdit(true)}>Modifier</button> : null}
               {can.memberResetPassword(user?.role) ? <button className="btn btn-outline btn-sm" onClick={() => setPinModal(true)}>Réinitialiser le mot de passe</button> : null}
               {can.memberEdit(user?.role) && member.status === 'active' ? <button className="btn btn-danger btn-sm" onClick={deactivate}>Désactiver</button> : null}
-            </div>
+            </>
           ) : null}
+          </div>
         </div>
 
         <div className="def-list section-gap">
@@ -121,6 +131,13 @@ export default function MemberDetailPage() {
             </div>
             <div className="tnum" style={{ fontSize: 25, fontWeight: 800, marginTop: 10, color: 'var(--ink)' }}>{formatMoney(a.balance, a.currency)}</div>
             <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>Disponible : {formatMoney(Math.max((a.balance || 0) - (a.blockedBalance || 0), 0), a.currency)}</div>
+            <div style={{ marginTop: 10 }}>
+              <PrintMenu label="Relevé / contrat" items={[
+                { label: 'Relevé du mois en cours', path: `accounts/${a._id}/statement`, roles: ['cashier', 'director', 'chief_accountant', 'chief_accountant_deputy', 'accountant'] },
+                { label: "Relevé de l'année", path: `accounts/${a._id}/statement`, params: { from: YEAR_START() }, roles: ['cashier', 'director', 'chief_accountant', 'chief_accountant_deputy', 'accountant'] },
+                ...(a.type === 'fixed_deposit' ? [{ label: 'Contrat de dépôt à terme', path: `accounts/${a._id}/fixed-deposit`, roles: ['cashier', 'director'] }] : []),
+              ]} />
+            </div>
           </div>
         ))}
       </div>

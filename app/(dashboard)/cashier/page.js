@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { TxAPI, CashOpsAPI, errorMessage } from '@/lib/api';
+import { TxAPI, CashOpsAPI, errorMessage, openDocument } from '@/lib/api';
 import { formatMoney, formatDate, trxLabel } from '@/lib/format';
 import { useAuth } from '@/lib/auth';
 import Badge from '@/components/Badge';
@@ -243,12 +243,22 @@ function ReportTab() {
     finally { setBusy(false); }
   };
 
+  const openCount = async () => {
+    setBusy(true);
+    try { await openDocument('cash/count-sheet', { date }); }
+    catch (e) { alert(e.message); }
+    finally { setBusy(false); }
+  };
+
   return (
     <div className="card">
       <div className="card-head"><div className="card-title">État journalier de caisse</div></div>
       <div className="card-pad">
         <div className="field" style={{ maxWidth: 240 }}><label className="label">Date</label><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
-        <button className="btn btn-gold btn-sm" onClick={open} disabled={busy}>{busy ? 'Préparation…' : 'Générer le PDF'}</button>
+        <div className="inline-actions">
+          <button className="btn btn-gold btn-sm" onClick={open} disabled={busy}>{busy ? 'Préparation…' : 'Générer le PDF'}</button>
+          <button className="btn btn-outline btn-sm" onClick={openCount} disabled={busy}>Billetage (PV de clôture de caisse)</button>
+        </div>
       </div>
     </div>
   );

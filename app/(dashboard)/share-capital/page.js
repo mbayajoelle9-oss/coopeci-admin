@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import Loading from '@/components/Loading';
 import EmptyState from '@/components/EmptyState';
 import Modal from '@/components/Modal';
+import PrintMenu from '@/components/PrintMenu';
 
 export default function ShareCapitalPage() {
   const { user } = useAuth();
@@ -47,12 +48,15 @@ export default function ShareCapitalPage() {
           <div className="page-title">Parts sociales</div>
           <div className="page-sub">Capital variable des sociétaires — distinct de l'épargne</div>
         </div>
-        {can.sharesManage(user?.role) ? (
-          <div className="inline-actions">
-            <button className="btn btn-outline btn-sm" onClick={() => setShowModal('reimburse')}>Remboursement</button>
-            <button className="btn btn-gold btn-sm" onClick={() => setShowModal('subscribe')}>Nouvelle souscription</button>
-          </div>
-        ) : null}
+        <div className="inline-actions">
+          <PrintMenu label="Registre" items={[{ label: 'Registre des membres et des parts sociales', path: 'members-register', roles: ['director', 'chief_accountant', 'chief_accountant_deputy', 'accountant', 'cashier', 'credit_manager', 'internal_controller', 'board_president', 'board_vice_president', 'board_member'] }]} />
+          {can.sharesManage(user?.role) ? (
+            <>
+              <button className="btn btn-outline btn-sm" onClick={() => setShowModal('reimburse')}>Remboursement</button>
+              <button className="btn btn-gold btn-sm" onClick={() => setShowModal('subscribe')}>Nouvelle souscription</button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid grid-3" style={{ marginBottom: 22 }}>

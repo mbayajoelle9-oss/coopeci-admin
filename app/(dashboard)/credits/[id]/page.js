@@ -7,6 +7,7 @@ import { formatMoney, formatDate, statusLabel, statusTone, can, NEXT_STATUSES } 
 import Badge from '@/components/Badge';
 import Modal from '@/components/Modal';
 import Loading from '@/components/Loading';
+import PrintMenu from '@/components/PrintMenu';
 
 const DECISION_LABEL = { approve: 'Favorable', reject: 'Défavorable', more_info: 'Complément', abstain: 'Abstention' };
 const DECISION_TONE = { approve: 'success', reject: 'danger', more_info: 'warning', abstain: 'neutral' };
@@ -77,6 +78,17 @@ export default function CreditApplicationPage() {
             </div>
           </div>
           <div className="inline-actions">
+            <PrintMenu items={[
+              { label: 'Demande de crédit (fiche)', path: `credits/applications/${id}/request-form`, roles: ['agent', 'credit_manager', 'credit_manager_deputy', 'credit_controller', 'director'] },
+              { label: "Visite de terrain / évaluation de garantie", path: `credits/applications/${id}/field-visit`, roles: ['agent', 'credit_manager', 'credit_manager_deputy', 'credit_controller', 'director'] },
+              { label: 'PV de la commission de crédit', path: `credits/applications/${id}/committee-minutes`, roles: ['credit_manager', 'credit_manager_deputy', 'director', 'board_president', 'board_vice_president', 'board_member', 'committee_member'] },
+              { label: 'Acte de cautionnement solidaire', path: `credits/applications/${id}/surety`, roles: ['credit_manager', 'credit_manager_deputy', 'director', 'cashier'] },
+              { label: 'Acte de gage / nantissement', path: `credits/applications/${id}/pledge`, roles: ['credit_manager', 'credit_manager_deputy', 'director', 'cashier'] },
+              ...(creditId ? [
+                { label: 'Mainlevée / quitus (crédit soldé)', path: `credits/${creditId}/release`, roles: ['credit_manager', 'credit_manager_deputy', 'director', 'cashier'] },
+                { label: 'Lettre de mise en demeure', path: `credits/${creditId}/formal-notice`, roles: ['credit_manager', 'credit_manager_deputy', 'credit_controller', 'director'] },
+              ] : []),
+            ]} />
             {app.status === 'disbursed' && creditId ? (
               <button className="btn btn-outline btn-sm" onClick={printContract} disabled={printing}>{printing ? '…' : 'Imprimer le contrat'}</button>
             ) : null}
